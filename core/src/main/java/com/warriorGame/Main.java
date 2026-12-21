@@ -144,7 +144,7 @@ public class Main extends ApplicationAdapter {
 
     }
 
-    /* -- Movimiento del lobo hacia la izquierda. Si llega al borde lo detenemos -- */
+    /* -- Movimiento del lobo hacia la izquierda. Si llega al borde resetea la posición -- */
     private void moveLobo(float delta) {
         loboX -= 100 * delta;
 
