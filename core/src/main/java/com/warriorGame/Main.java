@@ -75,6 +75,9 @@ public class Main extends ApplicationAdapter {
     private void resetPosiciones() {
         heroeX = 200;
         heroeY = GROUND_Y;
+
+        loboX = 1300;
+        loboY = GROUND_Y;
     }
 
     @Override
@@ -85,9 +88,13 @@ public class Main extends ApplicationAdapter {
     @Override
     public void render() {
 
-        /* Lectura por teclado del movimiento del héroe */
+        /* Actualizamos la posición del héroe con los inputs del teclado */
         float delta = Gdx.graphics.getDeltaTime();
         moveHeroe(delta);
+
+        /* Actualizamos la posición del lobo */
+        moveLobo(delta);
+
 
         /* Limpiamos la pantalla */
         ScreenUtils.clear(0, 0, 0, 1);
@@ -117,23 +124,33 @@ public class Main extends ApplicationAdapter {
         batch.end();
     }
 
+    // -- Usamos delta para que la velocidad de dibujado sea la misma en distintos dispositivos y pantallas --
 
-
+    /* -- Lectura del teclado y movimiento del héroe -- */
     private void moveHeroe(float delta) {
 
-        /* -- Lectura del teclado y movimiento del héroe -- */
+
         if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
-            heroeX += 200 * delta;
+            heroeX += 300 * delta;
             playerFacingRight = true;
         }
         if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
-            heroeX -= 200 * delta;
+            heroeX -= 300 * delta;
             playerFacingRight = false;
         }
 
         /* Limitamos la posición del héroe dentro del mundo (entre el valor 0 y el ancho del mundo - el ancho del héroe) */
         heroeX = MathUtils.clamp(heroeX, 0, WORLD_WIDTH - heroeW);
 
+    }
+
+    /* -- Movimiento del lobo hacia la izquierda. Si llega al borde lo detenemos -- */
+    private void moveLobo(float delta) {
+        loboX -= 100 * delta;
+
+        if (loboX < 0) {
+            loboX = Gdx.graphics.getWidth();
+        };
     }
 
 
