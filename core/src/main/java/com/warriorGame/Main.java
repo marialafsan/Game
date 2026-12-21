@@ -30,6 +30,12 @@ public class Main extends ApplicationAdapter {
     private Texture heroe;
     private Texture heroe_izq;
 
+    /* -- Lobo -- */
+
+    private float loboX = 1300, loboY = GROUND_Y, loboW, loboH; /* Colocamos al lobo en el suelo, a distancia del jugador */
+    private Texture lobo;
+
+
 
     @Override
     public void create() {
@@ -51,6 +57,14 @@ public class Main extends ApplicationAdapter {
 
         heroeW = heroe.getWidth();
         heroeH = heroe.getHeight();
+
+        /* -- Cargamos al lobo -- */
+        lobo = new Texture("wolf_prowl_left.png");
+
+        lobo.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+        loboW = lobo.getWidth();
+        loboH = lobo.getHeight();
 
         /* -- Reseteamos las posiciones de los personajes -- */
         resetPosiciones();
@@ -94,6 +108,11 @@ public class Main extends ApplicationAdapter {
             batch.draw(heroe_izq, heroeX, heroeY, heroeW, heroeH);
         }
 
+        /* Dibujamos al lobo */
+
+        batch.draw(lobo, loboX, loboY, loboW, loboH);
+
+
         /* Fin del dibujado */
         batch.end();
     }
@@ -124,5 +143,6 @@ public class Main extends ApplicationAdapter {
         batch.dispose();
         background.dispose();
         heroe.dispose();
+        lobo.dispose();
     }
 }
