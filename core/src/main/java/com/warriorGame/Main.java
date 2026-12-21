@@ -2,11 +2,14 @@ package com.warriorGame;
 
 
 import com.badlogic.gdx.ApplicationAdapter;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.math.MathUtils;
 
 /** {@link com.badlogic.gdx.ApplicationListener} implementation shared by all platforms. */
 public class Main extends ApplicationAdapter {
@@ -25,6 +28,7 @@ public class Main extends ApplicationAdapter {
     private float heroeX, heroeY, heroeW, heroeH;
     private boolean playerFacingRight = true;
     private Texture heroe;
+    private Texture heroe_izq;
 
 
     @Override
@@ -39,8 +43,12 @@ public class Main extends ApplicationAdapter {
         background = new Texture("background.png");
 
         /* -- Cargamos al héroe -- */
-        heroe = new Texture("hero_walk_03.png");
+        heroe = new Texture("hero_right.png");
+        heroe_izq = new Texture("hero_left.png");
+
         heroe.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest); /* Para mantener el pixel art sin emborronar */
+        heroe_izq.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
         heroeW = heroe.getWidth();
         heroeH = heroe.getHeight();
 
@@ -62,6 +70,11 @@ public class Main extends ApplicationAdapter {
 
     @Override
     public void render() {
+
+        /* Lectura por teclado del movimiento del héroe */
+        float delta = Gdx.graphics.getDeltaTime();
+        moveHeroe(delta);
+
         /* Limpiamos la pantalla */
         ScreenUtils.clear(0, 0, 0, 1);
 
@@ -73,12 +86,35 @@ public class Main extends ApplicationAdapter {
         batch.begin();
         batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
 
-        /* Dibujamos al héroe */
-        batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
-        batch.draw(heroe, heroeX, heroeY, heroeW, heroeH);
+        /* Dibujamos al héroe (si mira a la izquierda ponemos el sprite izquierdo y viceversa) */
+
+        if (playerFacingRight) {
+            batch.draw(heroe, heroeX, heroeY, heroeW, heroeH);
+        } else {
+            batch.draw(heroe_izq, heroeX, heroeY, heroeW, heroeH);
+        }
 
         /* Fin del dibujado */
         batch.end();
+    }
+
+
+
+    private void moveHeroe(float delta) {
+
+        /* -- Lectura del teclado y movimiento del héroe -- */
+        if (Gdx.input.isKeyPressed(Input.Keys.RIGHT)) {
+            heroeX += 200 * delta;
+            playerFacingRight = true;
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.LEFT)) {
+            heroeX -= 200 * delta;
+            playerFacingRight = false;
+        }
+
+        /* Limitamos la posición del héroe dentro del mundo (entre el valor 0 y el ancho del mundo - el ancho del héroe) */
+        heroeX = MathUtils.clamp(heroeX, 0, WORLD_WIDTH - heroeW);
+
     }
 
 
