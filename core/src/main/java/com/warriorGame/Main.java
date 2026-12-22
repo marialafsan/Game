@@ -156,7 +156,6 @@ public class Main extends ApplicationAdapter {
 
         batch.draw(lobo, loboX, loboY, loboW, loboH);
 
-
         /* Pop up */
         if (combate) {
             batch.draw(popUp, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
