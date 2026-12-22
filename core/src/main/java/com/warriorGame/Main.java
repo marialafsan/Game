@@ -40,6 +40,10 @@ public class Main extends ApplicationAdapter {
     private final Rectangle heroeBox = new Rectangle();
     private final Rectangle wolfBox = new Rectangle();
 
+    /* -- Pop-up combate -- */
+    private Texture popUp;
+
+    private boolean combate = false;
 
 
     @Override
@@ -75,6 +79,11 @@ public class Main extends ApplicationAdapter {
         loboH = lobo.getHeight();
 
 
+        /* -- Pop-up combate -- */
+        popUp = new Texture("encounter.png");
+        popUp.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
+
         /* -- Reseteamos las posiciones de los personajes -- */
         resetPosiciones();
 
@@ -97,24 +106,33 @@ public class Main extends ApplicationAdapter {
     @Override
     public void render() {
 
-        /* Actualizamos la posición del héroe con los inputs del teclado */
         float delta = Gdx.graphics.getDeltaTime();
+
+        /* Actualizamos la posición del héroe con los inputs del teclado */
         moveHeroe(delta);
 
         /* Actualizamos la posición del lobo */
         moveLobo(delta);
 
+        /* Colisiones */
+
+        if (!combate) {
+            if (heroeBox.overlaps(wolfBox)) {
+                combate = true;          // el pop-up se dibuja abajo, al final
+            }
+        } else {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                combate = false;
+                resetPosiciones();       // ahora, al cerrar el pop-up
+            }
+        }
+
         /* Limpiamos la pantalla */
         ScreenUtils.clear(0, 0, 0, 1);
 
-        /* -- Hitboxes y Colisiones -- */
+        /* -- Hitboxes -- */
         heroeBox.set(heroeX + 50, heroeY, heroeW - 100, heroeH);
         wolfBox.set(loboX, loboY, loboW, loboH);
-
-        if (heroeBox.overlaps(wolfBox)) {
-            System.out.println("Colisión");
-            resetPosiciones();
-        }
 
         /* Actualizamos la vista del juego */
         viewport.apply();
@@ -122,7 +140,9 @@ public class Main extends ApplicationAdapter {
 
         /* Dibujamos el fondo */
         batch.begin();
+
         batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
 
         /* Dibujamos al héroe (si mira a la izquierda ponemos el sprite izquierdo y viceversa) */
 
@@ -135,6 +155,12 @@ public class Main extends ApplicationAdapter {
         /* Dibujamos al lobo */
 
         batch.draw(lobo, loboX, loboY, loboW, loboH);
+
+
+        /* Pop up */
+        if (combate) {
+            batch.draw(popUp, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+        }
 
         /* Fin del dibujado */
         batch.end();
