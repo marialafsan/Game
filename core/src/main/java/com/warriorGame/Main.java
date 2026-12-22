@@ -7,6 +7,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.math.MathUtils;
@@ -35,6 +36,10 @@ public class Main extends ApplicationAdapter {
     private float loboX = 1300, loboY = GROUND_Y, loboW, loboH; /* Colocamos al lobo en el suelo, a distancia del jugador */
     private Texture lobo;
 
+    /* -- Hitboxes para colisiones -- */
+    private final Rectangle heroeBox = new Rectangle();
+    private final Rectangle wolfBox = new Rectangle();
+
 
 
     @Override
@@ -45,8 +50,10 @@ public class Main extends ApplicationAdapter {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
+
         /* -- Fondo -- */
         background = new Texture("background.png");
+
 
         /* -- Cargamos al héroe -- */
         heroe = new Texture("hero_right.png");
@@ -58,6 +65,7 @@ public class Main extends ApplicationAdapter {
         heroeW = heroe.getWidth();
         heroeH = heroe.getHeight();
 
+
         /* -- Cargamos al lobo -- */
         lobo = new Texture("wolf_prowl_left.png");
 
@@ -65,6 +73,7 @@ public class Main extends ApplicationAdapter {
 
         loboW = lobo.getWidth();
         loboH = lobo.getHeight();
+
 
         /* -- Reseteamos las posiciones de los personajes -- */
         resetPosiciones();
@@ -95,9 +104,17 @@ public class Main extends ApplicationAdapter {
         /* Actualizamos la posición del lobo */
         moveLobo(delta);
 
-
         /* Limpiamos la pantalla */
         ScreenUtils.clear(0, 0, 0, 1);
+
+        /* -- Hitboxes y Colisiones -- */
+        heroeBox.set(heroeX + 50, heroeY, heroeW - 100, heroeH);
+        wolfBox.set(loboX, loboY, loboW, loboH);
+
+        if (heroeBox.overlaps(wolfBox)) {
+            System.out.println("Colisión");
+            resetPosiciones();
+        }
 
         /* Actualizamos la vista del juego */
         viewport.apply();
@@ -119,13 +136,11 @@ public class Main extends ApplicationAdapter {
 
         batch.draw(lobo, loboX, loboY, loboW, loboH);
 
-
         /* Fin del dibujado */
         batch.end();
     }
 
     // -- Usamos delta para que la velocidad de dibujado sea la misma en distintos dispositivos y pantallas --
-
     /* -- Lectura del teclado y movimiento del héroe -- */
     private void moveHeroe(float delta) {
 
