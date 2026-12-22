@@ -7,6 +7,7 @@ import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.math.Rectangle;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.math.MathUtils;
@@ -35,6 +36,14 @@ public class Main extends ApplicationAdapter {
     private float loboX = 1300, loboY = GROUND_Y, loboW, loboH; /* Colocamos al lobo en el suelo, a distancia del jugador */
     private Texture lobo;
 
+    /* -- Hitboxes para colisiones -- */
+    private final Rectangle heroeBox = new Rectangle();
+    private final Rectangle wolfBox = new Rectangle();
+
+    /* -- Pop-up combate -- */
+    private Texture popUp;
+
+    private boolean combate = false;
 
 
     @Override
@@ -45,8 +54,10 @@ public class Main extends ApplicationAdapter {
         camera = new OrthographicCamera();
         viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
+
         /* -- Fondo -- */
         background = new Texture("background.png");
+
 
         /* -- Cargamos al héroe -- */
         heroe = new Texture("hero_right.png");
@@ -58,6 +69,7 @@ public class Main extends ApplicationAdapter {
         heroeW = heroe.getWidth();
         heroeH = heroe.getHeight();
 
+
         /* -- Cargamos al lobo -- */
         lobo = new Texture("wolf_prowl_left.png");
 
@@ -65,6 +77,12 @@ public class Main extends ApplicationAdapter {
 
         loboW = lobo.getWidth();
         loboH = lobo.getHeight();
+
+
+        /* -- Pop-up combate -- */
+        popUp = new Texture("encounter.png");
+        popUp.setFilter(Texture.TextureFilter.Nearest, Texture.TextureFilter.Nearest);
+
 
         /* -- Reseteamos las posiciones de los personajes -- */
         resetPosiciones();
@@ -88,16 +106,33 @@ public class Main extends ApplicationAdapter {
     @Override
     public void render() {
 
-        /* Actualizamos la posición del héroe con los inputs del teclado */
         float delta = Gdx.graphics.getDeltaTime();
+
+        /* Actualizamos la posición del héroe con los inputs del teclado */
         moveHeroe(delta);
 
         /* Actualizamos la posición del lobo */
         moveLobo(delta);
 
+        /* Colisiones */
+
+        if (!combate) {
+            if (heroeBox.overlaps(wolfBox)) {
+                combate = true;          // el pop-up se dibuja abajo, al final
+            }
+        } else {
+            if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
+                combate = false;
+                resetPosiciones();       // ahora, al cerrar el pop-up
+            }
+        }
 
         /* Limpiamos la pantalla */
         ScreenUtils.clear(0, 0, 0, 1);
+
+        /* -- Hitboxes -- */
+        heroeBox.set(heroeX + 50, heroeY, heroeW - 100, heroeH);
+        wolfBox.set(loboX, loboY, loboW, loboH);
 
         /* Actualizamos la vista del juego */
         viewport.apply();
@@ -105,7 +140,9 @@ public class Main extends ApplicationAdapter {
 
         /* Dibujamos el fondo */
         batch.begin();
+
         batch.draw(background, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+
 
         /* Dibujamos al héroe (si mira a la izquierda ponemos el sprite izquierdo y viceversa) */
 
@@ -119,13 +156,16 @@ public class Main extends ApplicationAdapter {
 
         batch.draw(lobo, loboX, loboY, loboW, loboH);
 
+        /* Pop up */
+        if (combate) {
+            batch.draw(popUp, 0, 0, WORLD_WIDTH, WORLD_HEIGHT);
+        }
 
         /* Fin del dibujado */
         batch.end();
     }
 
     // -- Usamos delta para que la velocidad de dibujado sea la misma en distintos dispositivos y pantallas --
-
     /* -- Lectura del teclado y movimiento del héroe -- */
     private void moveHeroe(float delta) {
 
@@ -144,7 +184,7 @@ public class Main extends ApplicationAdapter {
 
     }
 
-    /* -- Movimiento del lobo hacia la izquierda. Si llega al borde lo detenemos -- */
+    /* -- Movimiento del lobo hacia la izquierda. Si llega al borde resetea la posición -- */
     private void moveLobo(float delta) {
         loboX -= 100 * delta;
 
