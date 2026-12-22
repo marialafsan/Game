@@ -1,35 +1,80 @@
 # WarriorGame
 
-A [libGDX](https://libgdx.com/) project generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff).
+2D pixel-art game built in **Java** with **libGDX**, where a young hero travels through a snowy mountain forest at night and comes face to face with a montruous wolf.
 
-This project was generated with a template including simple application launchers and an `ApplicationAdapter` extension that draws libGDX logo.
+> Generated with [gdx-liftoff](https://github.com/libgdx/gdx-liftoff) using **libGDX 1.14.2**. It runs on **desktop** (LWJGL3) and **Android**.
 
-## Platforms
 
-- `core`: Main module with the application logic shared by all platforms.
-- `lwjgl3`: Primary desktop platform using LWJGL3; was called 'desktop' in older docs.
-- `android`: Android mobile platform. Needs Android SDK.
+## Screenshots
 
-## Gradle
+### Exploring
 
-This project uses [Gradle](https://gradle.org/) to manage dependencies.
-The Gradle wrapper was included, so you can run Gradle tasks using `gradlew.bat` or `./gradlew` commands.
-Useful Gradle tasks and flags:
+![The hero and the wolf in the mountain forest](game_screenshots/screenshot.png)
 
-- `--continue`: when using this flag, errors will not stop the tasks from running.
-- `--daemon`: thanks to this flag, Gradle daemon will be used to run chosen tasks.
-- `--offline`: when using this flag, cached dependency archives will be used.
-- `--refresh-dependencies`: this flag forces validation of all dependencies. Useful for snapshot versions.
-- `android:lint`: performs Android project validation.
-- `build`: builds sources and archives of every project.
-- `cleanEclipse`: removes Eclipse project data.
-- `cleanIdea`: removes IntelliJ project data.
-- `clean`: removes `build` folders, which store compiled classes and built archives.
-- `eclipse`: generates Eclipse project data.
-- `idea`: generates IntelliJ project data.
-- `lwjgl3:jar`: builds application's runnable jar, which can be found at `lwjgl3/build/libs`.
-- `lwjgl3:run`: starts the application.
-- `test`: runs unit tests (if any).
+### Encounter
 
-Note that most tasks that are not specific to a single project can be run with `name:` prefix, where the `name` should be replaced with the ID of a specific project.
-For example, `core:clean` removes `build` folder only from the `core` project.
+![Encounter screen](game_screenshots/screenshot2.png)
+
+
+## How to play
+
+| Key       | Action                                    |
+|-----------|-------------------------------------------|
+| `←` `→`   | Move the hero left and right              |
+| `Enter`   | Continue after an **encounter**           |
+
+The wolf walks towards the hero. When they meet, the **Encounter!** screen appears and the game waits until the player presses `Enter`. Then both characters go back to their starting positions.
+
+
+## Why
+
+**Hands-on project** built to practice and demonstrate:
+
+- The **game loop** of libGDX: `create()`, `render()` and `dispose()`
+- Drawing **sprites** with `SpriteBatch`, keeping the **pixel art sharp** with the `Nearest` filter
+- A **1920 × 1080 world** that keeps its proportions on any screen, using `FitViewport` and `OrthographicCamera`
+- **Movement independent of the frame rate** using delta time
+- Reading **keyboard input**
+- **Collision detection** with `Rectangle` hitboxes
+- **Game states**: exploring and encounter
+- **Version control** using Git and GitHub
+
+
+## Roadmap
+
+### *Features*
+
+> - [x] **First steps:** project generated with gdx-liftoff and version control on Git and GitHub
+> - [x] **Background** that fits any screen without stretching
+> - [x] **Hero** that moves with the keyboard, turns around and can't leave the screen
+> - [x] **Wolf** that walks towards the hero
+> - [x] **Hitboxes** and collision detection
+> - [x] **Encounter pop-up** that closes with `Enter`
+    >    - [x] First MVP
+
+
+
+## Project structure
+
+| Module     | Description                                                   |
+|------------|---------------------------------------------------------------|
+| `core`     | **Game logic** shared by all platforms (`Main.java`)          |
+| `lwjgl3`   | **Desktop** launcher (1280 × 720 window)                      |
+| `android`  | **Android** launcher. Needs the Android SDK                   |
+| `assets`   | **Images** of the game: background, hero, wolf and pop-up     |
+
+
+## Run it
+
+Clone the repository and start the desktop version with the Gradle wrapper:
+
+```bash
+./gradlew lwjgl3:run        # Linux / macOS
+gradlew.bat lwjgl3:run      # Windows
+```
+
+To build a runnable `.jar` (it gets saved in `lwjgl3/build/libs`):
+
+```bash
+./gradlew lwjgl3:jar
+```
